@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Documentos de Nuevo Ingreso</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-[#DDD7CA] text-[#1F2421] min-h-screen flex flex-col items-center justify-center p-4 font-sans">
+
+  <main class="w-full max-w-md bg-[#EAE5DA] rounded-xl shadow-md border border-[#BEB7A9] overflow-hidden">
+    
+    <header class="bg-[#1E4E68] text-[#FAF8F4] p-5 text-center">
+      <h1 class="text-xl font-bold tracking-tight">Control de Documentos de Nuevo Ingreso</h1>
+    </header>
+
+    <section id="vista-formulario" class="p-6">
+      <p class="text-sm font-medium text-[#4A4E4B] mb-5 text-center">
+        Ingresa tus datos de forma correcta
+      </p>
+
+      <form id="form-registro" class="space-y-4" onsubmit="event.preventDefault(); irAConfirmacion();">
+        <div>
+          <label class="block text-xs font-semibold text-[#4A4E4B] uppercase mb-1">Nombre(s)</label>
+          <input type="text" id="input-nombres" required
+            class="w-full px-3 py-2.5 border border-[#CFC9BE] rounded-lg text-base uppercase bg-[#F3F0E8] text-[#1F2421] focus:outline-none focus:border-[#1E4E68] focus:ring-2 focus:ring-[#1E4E68]/20"
+            placeholder="Ingrese su nombre o nombres" autocomplete="off" autocapitalize="characters">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#4A4E4B] uppercase mb-1">Primer Apellido (Paterno)</label>
+          <input type="text" id="input-paterno" required
+            class="w-full px-3 py-2.5 border border-[#CFC9BE] rounded-lg text-base uppercase bg-[#F3F0E8] text-[#1F2421] focus:outline-none focus:border-[#1E4E68] focus:ring-2 focus:ring-[#1E4E68]/20"
+            placeholder="Ingrese primer apellido" autocomplete="off" autocapitalize="characters">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#4A4E4B] uppercase mb-1">Segundo Apellido (Materno)</label>
+          <input type="text" id="input-materno"
+            class="w-full px-3 py-2.5 border border-[#CFC9BE] rounded-lg text-base uppercase bg-[#F3F0E8] text-[#1F2421] focus:outline-none focus:border-[#1E4E68] focus:ring-2 focus:ring-[#1E4E68]/20"
+            placeholder="Ingrese segundo apellido (opcional)" autocomplete="off" autocapitalize="characters">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#4A4E4B] uppercase mb-1">Carrera a la que ingresas</label>
+          <select id="select-carrera" required disabled
+            class="w-full px-3 py-2.5 border border-[#CFC9BE] rounded-lg text-sm bg-[#F3F0E8] text-[#1F2421] font-medium focus:outline-none focus:border-[#1E4E68] focus:ring-2 focus:ring-[#1E4E68]/20 disabled:opacity-40 disabled:pointer-events-none">
+            <option value="" disabled selected>Cargando carreras...</option>
+          </select>
+        </div>
+
+        <div id="error-formulario" class="hidden p-3 bg-[#FBE8E8] border border-[#C96B6B] text-[#7A1F1F] text-xs rounded-lg"></div>
+
+        <button type="submit" id="btn-continuar" disabled
+          class="w-full mt-2 py-3 px-4 bg-[#1E4E68] hover:bg-[#163B4F] active:bg-[#102C3B] text-[#FAF8F4] font-semibold rounded-lg shadow transition active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none">
+          CONTINUAR
+        </button>
+      </form>
+    </section>
+
+    <section id="vista-confirmacion" class="hidden p-6">
+      <h2 class="text-lg font-bold text-[#1F2421] text-center mb-4">Verifica tus datos</h2>
+
+      <div class="bg-[#EFECE5] border border-[#CFC9BE] rounded-lg p-4 space-y-3 mb-6 text-sm">
+        <div>
+          <span class="text-xs text-[#6B6E6A] font-bold block uppercase">Nombre(s):</span>
+          <p id="conf-nombres" class="font-bold text-[#1F2421] uppercase text-base"></p>
+        </div>
+        <div>
+          <span class="text-xs text-[#6B6E6A] font-bold block uppercase">Apellidos:</span>
+          <p id="conf-apellidos" class="font-bold text-[#1F2421] uppercase text-base"></p>
+        </div>
+        <div>
+          <span class="text-xs text-[#6B6E6A] font-bold block uppercase">Carrera:</span>
+          <p id="conf-carrera" class="font-semibold text-[#1E4E68] text-sm"></p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <button id="btn-enviar" type="button" onclick="confirmarYEnviar()"
+          class="w-full py-3 px-4 bg-[#1F633B] hover:bg-[#174C2D] text-[#FAF8F4] font-bold rounded-lg shadow transition active:scale-[0.98]">
+          CONFIRMAR Y ENVIAR
+        </button>
+        <button type="button" onclick="regresarAFormulario()"
+          class="w-full py-2.5 px-4 bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] border border-[#CFC9BE] font-medium rounded-lg transition text-sm">
+          CORREGIR DATOS
+        </button>
+      </div>
+    </section>
+
+    <section id="vista-exito" class="hidden p-6 text-center">
+      <div class="w-12 h-12 bg-[#DFF0E5] text-[#164A2B] border border-[#3E7D56] rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">✓</div>
+      <h2 class="text-xl font-extrabold text-[#164A2B] tracking-wide mb-4">REGISTRO EXITOSO</h2>
+
+      <div class="bg-[#EFECE5] border border-[#CFC9BE] rounded-lg p-4 text-left space-y-3 text-sm mb-4">
+        <div>
+          <span class="text-xs text-[#6B6E6A] font-bold block uppercase">Aspirante:</span>
+          <p id="exito-nombre" class="font-bold text-[#1F2421] uppercase"></p>
+        </div>
+        <div>
+          <span class="text-xs text-[#6B6E6A] font-bold block uppercase">Carrera:</span>
+          <p id="exito-carrera" class="font-semibold text-[#1F2421]"></p>
+        </div>
+        <div>
+          <span class="text-xs text-[#6B6E6A] font-bold block uppercase">Año de ingreso:</span>
+          <p id="exito-anio" class="font-medium text-[#4A4E4B]"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista-duplicado" class="hidden p-6 text-center">
+      <div class="w-12 h-12 bg-[#FCEFC7] text-[#6B3B07] border border-[#C88A1E] rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">!</div>
+      <h2 class="text-lg font-bold text-[#6B3B07] mb-3">AVISO DE REGISTRO</h2>
+      <div class="bg-[#FCEFC7] border border-[#C88A1E] rounded-lg p-4 text-left text-sm text-[#6B3B07] mb-5">
+        <p id="duplicado-mensaje" class="leading-relaxed"></p>
+      </div>
+      <button type="button" onclick="regresarAFormulario()"
+        class="w-full py-2.5 px-4 bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] border border-[#CFC9BE] font-medium rounded-lg text-sm">
+        Volver al formulario
+      </button>
+    </section>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/alumno.js"></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes - Control Escolar</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    @media print {
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        color: black !important;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #area-reporte, #area-reporte * {
+        visibility: visible;
+      }
+      #area-reporte {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+      }
+      #area-reporte .overflow-x-auto,
+      #area-reporte div {
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      table {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-collapse: collapse !important;
+        border: 1.5px solid #000 !important;
+        table-layout: fixed !important;
+        word-break: break-word !important;
+      }
+      th, td {
+        min-width: 0 !important;
+        max-width: none !important;
+        overflow-wrap: break-word !important;
+        word-wrap: break-word !important;
+        box-sizing: border-box !important;
+      }
+      th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        font-weight: 800 !important;
+        padding: 6px 6px !important;
+        font-size: 10pt !important;
+        letter-spacing: 0.02em !important;
+      }
+      td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        padding: 5px 6px !important;
+        font-size: 9.5pt !important;
+        line-height: 1.25 !important;
+      }
+      th:nth-child(1), td:nth-child(1) { width: 13% !important; }
+      th:nth-child(2), td:nth-child(2) { width: 25% !important; }
+      th:nth-child(3), td:nth-child(3) { width: 22% !important; }
+      th:nth-child(4), td:nth-child(4) { width: 23% !important; }
+      th:nth-child(5), td:nth-child(5) { width: 17% !important; }
+
+      #tabla-reporte-cuerpo span {
+        display: inline-block !important;
+        border: 1px solid #000 !important;
+        background: transparent !important;
+        color: #000 !important;
+        font-size: 8pt !important;
+        line-height: 1.15 !important;
+        padding: 1.5px 3.5px !important;
+        margin: 1px 1px !important;
+        white-space: normal !important;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      *, table, tr, th, td, div, span {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      @page {
+        size: letter landscape;
+        margin: 6mm 8mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#DDD7CA] text-[#1F2421] min-h-screen flex flex-col font-sans">
+  <div id="app-reportes" class="hidden flex-1 flex flex-col w-full">
+    <nav id="nav-admin-root" data-pagina="reportes" class="sticky top-0 z-30 no-print min-h-[58px] w-full bg-[#EAE5DA] border-b-2 border-[#BEB7A9] shadow-sm"></nav>
+    <script src="/js/components/navAdmin.js"></script>
+
+    <div class="flex-1 flex flex-col w-full max-w-[98%] mx-auto px-2 sm:px-4 py-4">
+
+    <section class="bg-[#EAE5DA] rounded-2xl border-2 border-[#BEB7A9] p-4 sm:p-5 mb-4 shadow-sm no-print">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="flex flex-col sm:flex-row gap-4 flex-1 min-w-0">
+          <div class="w-full sm:flex-1 min-w-0">
+            <label for="filtro-carrera" class="etiqueta-filtro block uppercase mb-2">Carrera:</label>
+            <select id="filtro-carrera"
+              class="w-full h-12 px-3.5 text-sm sm:text-base font-semibold border border-[#CFC9BE] rounded-xl bg-[#F3F0E8] text-[#1F2421] focus:ring-2 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68] transition">
+              <option value="">Todas las carreras</option>
+            </select>
+          </div>
+
+          <div class="w-full sm:flex-1 min-w-0">
+            <label for="filtro-faltante" class="etiqueta-filtro block uppercase mb-2">Documento Faltante:</label>
+            <select id="filtro-faltante"
+              class="w-full h-12 px-3.5 text-sm sm:text-base font-semibold border border-[#CFC9BE] rounded-xl bg-[#F3F0E8] text-[#1F2421] focus:ring-2 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68] transition">
+              <option value="">Todos</option>
+            </select>
+          </div>
+
+          <div class="w-full sm:w-48 shrink-0">
+            <label for="filtro-estado" class="etiqueta-filtro block uppercase mb-2">Estado:</label>
+            <select id="filtro-estado"
+              class="w-full h-12 px-3.5 text-sm sm:text-base font-semibold border border-[#CFC9BE] rounded-xl bg-[#F3F0E8] text-[#1F2421] focus:ring-2 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68] transition">
+              <option value="Todos">Todos</option>
+              <option value="Incompleto">Solo Incompletos</option>
+              <option value="Completo">Solo Completos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-3 shrink-0 pt-2 lg:pt-0">
+          <span class="inline-flex items-center h-12 px-4 rounded-xl text-base font-extrabold bg-[#EFECE5] text-[#1F2421] border border-[#CFC9BE] shadow-none whitespace-nowrap">
+            Total: <span id="total-registros" class="mx-1.5 font-black">—</span>
+          </span>
+
+          <button id="btn-limpiar-filtros" onclick="limpiarFiltros()"
+            class="h-12 px-5 bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] border border-[#BEB7A9] rounded-xl text-sm sm:text-base font-bold transition shadow-sm whitespace-nowrap">
+            Limpiar
+          </button>
+
+          <button id="btn-exportar-pdf" onclick="abrirModalNombrePDF()"
+            class="h-12 px-4 sm:px-5 bg-[#1E4E68] hover:bg-[#163B4F] active:bg-[#102C3B] text-[#FAF8F4] rounded-xl text-sm sm:text-base font-bold transition shadow-sm flex items-center gap-2 whitespace-nowrap">
+            Exportar a PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Area imprimible en carta horizontal a bordes rectos -->
+    <main id="area-reporte" class="flex-1 flex flex-col">
+      <div class="hidden print:block mb-3 border-b-2 border-black pb-2">
+        <h2 class="text-xl font-bold text-black tracking-wide">REPORTE</h2>
+        <p class="text-xs text-black font-semibold mt-1" id="info-filtros-impresion"></p>
+      </div>
+
+      <div class="bg-[#F3F0E8] border-2 border-[#BEB7A9] shadow-sm overflow-hidden flex-1 flex flex-col">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse border border-[#CFC9BE]">
+            <thead class="bg-[#E8E3DA] text-[#1F2421] border-b border-[#CFC9BE]">
+              <tr>
+                <th scope="col" class="th-columna-tabla px-2.5 py-3 w-[130px] min-w-[120px] border border-[#CFC9BE]">NO. CONTROL</th>
+                <th scope="col" class="th-columna-tabla px-2.5 py-3 w-[26%] min-w-[210px] border border-[#CFC9BE]">NOMBRE DEL ALUMNO</th>
+                <th scope="col" class="th-columna-tabla px-2.5 py-3 w-[24%] min-w-[200px] border border-[#CFC9BE]">CARRERA</th>
+                <th scope="col" class="th-columna-tabla px-2.5 py-3 w-[24%] min-w-[200px] border border-[#CFC9BE]">DOCS. FALTANTES</th>
+                <th scope="col" class="th-columna-tabla px-2.5 py-3 w-[18%] min-w-[150px] border border-[#CFC9BE]">OBSERVACIONES</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-reporte-cuerpo" class="divide-y divide-[#DED9CE]">
+              <tr>
+                <td colspan="5" class="px-6 py-12 text-center text-[#6B6E6A] text-sm sm:text-base font-medium">
+                  Cargando expedientes...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    </div>
+  </div>
+
+  <div id="modal-nombre-pdf" class="fixed inset-0 bg-[#1F2421]/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-[#EAE5DA] rounded-3xl shadow-xl w-full max-w-xl md:max-w-2xl p-6 sm:p-8 border-2 border-[#BEB7A9] mx-4 flex flex-col">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-[#DED9CE] shrink-0">
+        <h3 class="text-xl sm:text-2xl font-black text-[#1F2421] tracking-tight">Exportar Reporte a PDF</h3>
+        <button type="button" onclick="cerrarModalNombrePDF()"
+          class="w-10 h-10 rounded-xl bg-[#EFECE5] hover:bg-[#E8E3DA] text-[#4A4E4B] hover:text-[#1F2421] text-xl font-bold flex items-center justify-center transition">✕</button>
+      </div>
+
+      <form id="form-nombre-pdf" onsubmit="event.preventDefault(); confirmarExportarPDF();" class="flex flex-col gap-5">
+        <div>
+          <label for="input-nombre-pdf" class="block text-xs sm:text-sm font-extrabold text-[#4A4E4B] uppercase tracking-wider mb-2">Nombre del Archivo PDF:</label>
+          <input type="text" id="input-nombre-pdf" required
+            class="w-full h-14 sm:h-14 px-4 bg-[#F3F0E8] text-base sm:text-lg font-semibold border-2 border-[#CFC9BE] rounded-xl focus:ring-4 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68] text-[#1F2421] transition">
+        </div>
+
+        <div class="flex items-center justify-end pt-3 border-t border-[#DED9CE] shrink-0">
+          <button type="submit"
+            class="h-12 px-8 bg-[#1E4E68] hover:bg-[#163B4F] active:bg-[#102C3B] text-[#FAF8F4] rounded-xl text-sm sm:text-base font-black transition shadow-sm">
+            Continuar y Generar PDF
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/reportes.js"></script>
+</body>
+</html>

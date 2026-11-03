@@ -1,0 +1,26 @@
+{
+  "name": "control-documentos-ingreso",
+  "version": "1.0.0",
+  "description": "Sistema de Control de Documentos de Nuevo Ingreso - TecNM Campus Iguala",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "reset-password": "node src/scripts/reset-password.js"
+  },
+  "keywords": [
+    "sqlite",
+    "tecnm",
+    "ingreso",
+    "cloudflare-tunnel"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.2",
+    "nodemailer": "^10.3.1",
+    "qrcode": "^1.5.4"
+  }
+}

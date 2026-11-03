@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notificaciones por Correo - Control de Documentos</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-[#DDD7CA] text-[#1F2421] min-h-screen flex flex-col font-sans">
+  <div id="app-correo" class="hidden flex-1 flex flex-col w-full">
+    <nav id="nav-admin-root" data-pagina="correo" class="sticky top-0 z-30 no-print min-h-[58px] w-full bg-[#EAE5DA] border-b-2 border-[#BEB7A9] shadow-sm"></nav>
+    <script src="/js/components/navAdmin.js"></script>
+
+    <div class="flex-1 flex flex-col w-full max-w-[98%] mx-auto px-2 sm:px-4 py-4">
+
+    <section class="bg-[#EAE5DA] rounded-2xl border-2 border-[#BEB7A9] p-3 mb-4 shadow-sm flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-3">
+      <div class="flex items-center flex-wrap gap-2 shrink-0 order-1">
+        <button type="button" id="tab-btn-todos" onclick="cambiarModo('todos')"
+          class="h-11 2xl:h-12 px-5 rounded-xl text-sm 2xl:text-base font-black transition cursor-pointer bg-[#1E4E68] text-[#FAF8F4] shadow-sm whitespace-nowrap">
+          PARA TODOS
+        </button>
+        <button type="button" id="tab-btn-especifico" onclick="cambiarModo('especifico')"
+          class="h-11 2xl:h-12 px-5 rounded-xl text-sm 2xl:text-base font-black transition cursor-pointer bg-[#EFECE5] hover:bg-[#E8E3DA] text-[#1F2421] border border-[#CFC9BE] whitespace-nowrap">
+          MODO INDIVIDUAL
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full 2xl:w-auto 2xl:flex-1 max-w-4xl order-3 2xl:order-2">
+        <div class="flex items-center justify-between px-3.5 py-2 2xl:py-2.5 bg-[#E5E0D5] border border-[#CFC9BE] rounded-xl shadow-sm">
+          <span class="text-xs 2xl:text-sm font-extrabold text-[#4A4E4B] uppercase tracking-wider">TOTAL INCOMPLETOS</span>
+          <span class="text-xl 2xl:text-2xl font-black text-[#1F2421] ml-3" id="metrica-total-incompletos">—</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2 2xl:py-2.5 bg-[#DFF0E5] border border-[#3E7D56]/60 rounded-xl shadow-sm">
+          <span class="text-xs 2xl:text-sm font-extrabold text-[#164A2B] uppercase tracking-wider">TIENEN NUMERO DE CONTROL</span>
+          <span class="text-xl 2xl:text-2xl font-black text-[#164A2B] ml-3" id="metrica-total-elegibles">—</span>
+        </div>
+        <button type="button" id="btn-metrica-omitidos" onclick="abrirModalOmitidos()" disabled
+          class="flex items-center justify-between text-left px-3.5 py-2 2xl:py-2.5 bg-[#FCEFC7] border border-[#C88A1E]/70 rounded-xl shadow-sm transition">
+          <span class="flex flex-col">
+            <span class="text-xs 2xl:text-sm font-extrabold text-[#6B3B07] uppercase tracking-wider">NO TIENEN NUMERO DE CONTROL</span>
+            <span id="indicador-omitidos" class="opacity-0 pointer-events-none select-none text-xs 2xl:text-sm font-extrabold bg-[#F3D98B] text-[#5C3105] px-2 py-0.5 rounded-md w-fit mt-1">Ver detalle</span>
+          </span>
+          <span class="text-xl 2xl:text-2xl font-black text-[#6B3B07] ml-3" id="metrica-total-omitidos">—</span>
+        </button>
+      </div>
+
+      <div class="flex items-center shrink-0 order-2 2xl:order-3 ml-auto 2xl:ml-0">
+        <button type="button" onclick="abrirModalSMTP()"
+          class="h-11 2xl:h-12 px-4 sm:px-5 bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] rounded-xl text-sm 2xl:text-base font-bold border border-[#BEB7A9] transition shadow-sm flex items-center gap-2 whitespace-nowrap cursor-pointer">
+          Configuración SMTP
+        </button>
+      </div>
+    </section>
+
+    <div id="panel-modo-especifico" class="hidden space-y-4">
+      <div class="bg-[#EAE5DA] border-2 border-[#BEB7A9] rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h3 class="text-base 2xl:text-lg font-black text-[#1F2421] mb-3">Búsqueda y Selección de Destinatarios</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          <div class="flex flex-col min-w-0">
+            <input type="text" id="input-busqueda-especifico" oninput="filtrarDestinatariosDisponibles()"
+              placeholder="Buscar por nombre, carrera o número de control..."
+              class="w-full h-10 2xl:h-11 px-3.5 text-sm 2xl:text-base bg-[#F3F0E8] border-2 border-[#CFC9BE] rounded-xl uppercase font-semibold text-[#1F2421] focus:ring-4 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68] transition mb-2.5">
+
+            <div class="overflow-y-auto max-h-60 2xl:max-h-72 border border-[#CFC9BE] rounded-xl bg-[#F3F0E8] shadow-sm">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#E8E3DA] text-[#1F2421] text-xs 2xl:text-sm font-bold uppercase border-b border-[#CFC9BE] sticky top-0 z-10">
+                  <tr>
+                    <th class="py-2 px-3">Alumno Disponible</th>
+                    <th class="py-2 px-3 text-right w-24">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpo-disponibles" class="divide-y divide-[#DED9CE] text-xs 2xl:text-sm">
+                  <tr>
+                    <td colspan="2" class="py-3 text-center text-[#6B6E6A]">Cargando alumnos disponibles...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center justify-between h-10 2xl:h-11 mb-2.5">
+              <h4 class="text-sm 2xl:text-base font-black text-[#1F2421]">
+                Destinatarios en Cola: <span id="contador-cola-especifica" class="text-[#1E4E68]">0</span>
+              </h4>
+              <button type="button" onclick="limpiarColaEspecifica()"
+                class="h-8 2xl:h-9 px-3 bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] rounded-lg text-xs font-bold border border-[#BEB7A9] transition cursor-pointer">
+                Vaciar Cola
+              </button>
+            </div>
+
+            <div class="overflow-y-auto max-h-60 2xl:max-h-72 border border-[#CFC9BE] rounded-xl bg-[#F3F0E8] shadow-sm">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#E8E3DA] text-[#1F2421] text-xs 2xl:text-sm font-bold uppercase border-b border-[#CFC9BE] sticky top-0 z-10">
+                  <tr>
+                    <th class="py-2 px-3">Destinatario Seleccionado</th>
+                    <th class="py-2 px-3 text-right w-24">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpo-cola" class="divide-y divide-[#DED9CE] text-xs 2xl:text-sm">
+                  <tr>
+                    <td colspan="2" class="py-3 text-center text-[#6B6E6A]">Ningún alumno seleccionado.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="bg-[#EAE5DA] border-2 border-[#BEB7A9] rounded-2xl p-4 sm:p-5 mt-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base 2xl:text-lg font-black text-[#1F2421]">Contenido de la Notificación</h3>
+        <button type="button" onclick="restaurarPlantillaPredeterminada()"
+          class="h-8 px-3 rounded-lg text-xs font-bold bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] border border-[#BEB7A9] shadow-sm transition cursor-pointer">
+          Restablecer Plantilla
+        </button>
+      </div>
+
+      <div>
+        <label for="correo-asunto" class="block text-xs 2xl:text-sm font-extrabold text-[#4A4E4B] uppercase tracking-wider mb-1">
+          Asunto del Correo:
+        </label>
+        <input type="text" id="correo-asunto"
+          value="Aviso de Documentación Pendiente - Nuevo Ingreso"
+          class="w-full h-11 2xl:h-12 px-3.5 text-sm 2xl:text-base bg-[#F3F0E8] border-2 border-[#CFC9BE] rounded-xl font-semibold text-[#1F2421] focus:ring-4 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68] transition">
+      </div>
+
+      <div>
+        <label for="correo-cuerpo" class="block text-xs 2xl:text-sm font-extrabold text-[#4A4E4B] uppercase tracking-wider mb-1">
+          Cuerpo del Mensaje:
+        </label>
+        <textarea id="correo-cuerpo" rows="8" oninput="ajustarAlturaCuerpoCorreo(); validarPlantillaEnTiempoReal()"
+          class="w-full p-3 text-sm 2xl:text-base bg-[#F3F0E8] border-2 border-[#CFC9BE] rounded-xl font-medium text-[#1F2421] focus:ring-4 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68] transition leading-relaxed overflow-hidden resize-none">Estimado(a) alumno(a):
+
+Por medio del presente se le notifica que su expediente de nuevo ingreso se encuentra en estado INCOMPLETO.
+A continuación se detallan los documentos oficiales que tiene pendientes de entregar:
+
+{LISTA_DOCUMENTOS}
+
+Le solicitamos acudir a la brevedad al Departamento de Servicios Escolares para regularizar su expediente.</textarea>
+        <div class="flex items-center justify-between mt-1">
+          <span class="text-xs text-[#6B6E6A] font-medium">
+            La etiqueta {LISTA_DOCUMENTOS} se sustituye automáticamente con la lista exacta de documentos faltantes de cada alumno.
+          </span>
+          <span id="indicador-etiqueta-doc" class="text-xs font-bold text-[#164A2B]">Etiqueta presente</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-[#EAE5DA] border-2 border-[#BEB7A9] rounded-2xl p-4 sm:p-5 mt-4 mb-8 shadow-sm space-y-3">
+      <div id="aviso-validacion-envio" class="hidden p-3 rounded-xl text-xs font-bold bg-[#FCEFC7] text-[#6B3B07] border border-[#C88A1E]"></div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="text-base 2xl:text-lg font-black text-[#1F2421]">Envio de notificaciones</h3>
+        </div>
+        <button type="button" id="btn-iniciar-envio" onclick="solicitarConfirmacionEnvio()" disabled
+          class="h-11 2xl:h-12 px-6 bg-[#E8E3DA] text-[#6B6E6A] border border-[#CFC9BE] rounded-xl text-sm 2xl:text-base font-black shadow-sm transition whitespace-nowrap cursor-not-allowed">
+          ENVIAR CORREO
+        </button>
+      </div>
+
+      <div id="seccion-progreso" class="hidden space-y-2.5 border-t border-[#DED9CE] pt-3">
+        <div class="flex items-center justify-between text-xs 2xl:text-sm font-bold">
+          <span id="etiqueta-estado-envio">Enviando correos...</span>
+          <span id="porcentaje-envio" class="text-[#1E4E68] font-black text-sm 2xl:text-base">0%</span>
+        </div>
+        <div class="w-full h-4 2xl:h-5 bg-[#E8E3DA] rounded-full overflow-hidden border border-[#CFC9BE]">
+          <div id="barra-progreso" class="h-full bg-[#1E4E68] transition-all duration-200 w-0"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs 2xl:text-sm font-bold">
+          <span class="text-[#164A2B]">Enviados con éxito: <span id="contador-exitos">0</span></span>
+          <span class="text-[#7A1F1F]">No enviados: <span id="contador-errores">0</span></span>
+          <span class="text-[#1F2421]">Total a procesar: <span id="contador-total-proceso">0</span></span>
+        </div>
+
+        <div class="mt-2 space-y-2.5">
+          <span class="text-xs font-extrabold text-[#4A4E4B] uppercase tracking-wider block">Detalle de envío:</span>
+          <div id="consola-despacho" class="h-40 2xl:h-48 overflow-y-auto p-3 bg-[#F3F0E8] border border-[#CFC9BE] rounded-xl text-xs 2xl:text-sm space-y-1.5 shadow-sm">
+          </div>
+          <div id="aviso-reintento-envio" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-[#FCEFC7] border border-[#C88A1E] rounded-xl">
+            <span class="text-xs 2xl:text-sm font-bold text-[#6B3B07]">Algunos correos no se pudieron enviar. Verifica tu conexión a internet o Configuración SMTP.</span>
+            <button type="button" id="btn-reintentar-fallidos" onclick="reintentarEnviosFallidos()" class="h-9 px-4 bg-[#B45309] hover:bg-[#92400E] text-[#FAF8F4] rounded-lg text-xs font-extrabold transition whitespace-nowrap cursor-pointer shrink-0">Reintentar no enviados</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+  </div>
+
+  <div id="modal-smtp" class="fixed inset-0 bg-[#1F2421]/60 hidden z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#EAE5DA] rounded-3xl shadow-xl max-w-xl lg:max-w-2xl w-full p-4 sm:p-6 border-2 border-[#BEB7A9] max-h-[94vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3 border-b border-[#DED9CE] pb-2.5 shrink-0">
+        <h3 class="text-lg 2xl:text-xl font-black text-[#1F2421] tracking-tight">Configuración del Remitente SMTP</h3>
+        <button onclick="cerrarModalSMTP()"
+          class="w-9 h-9 rounded-xl bg-[#EFECE5] hover:bg-[#E8E3DA] text-[#4A4E4B] hover:text-[#1F2421] text-lg font-bold flex items-center justify-center transition">✕</button>
+      </div>
+
+      <form id="form-smtp" onsubmit="event.preventDefault(); guardarConfiguracionSMTP();" class="flex flex-col flex-1 overflow-hidden min-h-0">
+        <div class="overflow-y-auto flex-1 pr-1.5 space-y-3">
+          <input type="hidden" id="smtp-host" value="smtp.gmail.com">
+          <input type="hidden" id="smtp-port" value="465">
+
+          <div>
+            <label class="block text-xs 2xl:text-sm font-extrabold text-[#4A4E4B] uppercase tracking-wider mb-1">Correo Remitente</label>
+            <input type="email" id="smtp-user" required placeholder="ejemplo@dominio.com"
+              class="w-full h-10 2xl:h-12 px-3 text-sm 2xl:text-base bg-[#F3F0E8] border-2 border-[#CFC9BE] rounded-xl font-medium text-[#1F2421] focus:ring-4 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68]">
+          </div>
+
+          <div>
+            <label class="block text-xs 2xl:text-sm font-extrabold text-[#4A4E4B] uppercase tracking-wider mb-1">Contraseña de Aplicación</label>
+            <input type="password" id="smtp-pass" placeholder="••••••••••••••••"
+              class="w-full h-10 2xl:h-12 px-3 text-sm 2xl:text-base bg-[#F3F0E8] border-2 border-[#CFC9BE] rounded-xl font-medium text-[#1F2421] focus:ring-4 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68]">
+            <span class="text-xs text-[#6B6E6A] block mt-1">Deje vacío si desea conservar la contraseña ya registrada.</span>
+          </div>
+
+          <div>
+            <label class="block text-xs 2xl:text-sm font-extrabold text-[#4A4E4B] uppercase tracking-wider mb-1">Nombre para Mostrar</label>
+            <input type="text" id="smtp-nombre" placeholder="Servicios Escolares"
+              class="w-full h-10 2xl:h-12 px-3 text-sm 2xl:text-base bg-[#F3F0E8] border-2 border-[#CFC9BE] rounded-xl font-medium text-[#1F2421] focus:ring-4 focus:ring-[#1E4E68]/20 focus:border-[#1E4E68]">
+          </div>
+
+          <div id="smtp-feedback" class="hidden p-2.5 rounded-xl text-xs font-bold"></div>
+        </div>
+
+        <div class="flex justify-between items-center gap-2 border-t border-[#DED9CE] pt-3 mt-2 shrink-0">
+          <button type="button" id="btn-probar-smtp" onclick="probarConexionSMTP()"
+            class="h-10 2xl:h-11 px-4 bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] rounded-xl text-xs 2xl:text-sm font-bold border border-[#BEB7A9] transition">
+            Probar Conexión
+          </button>
+          <button type="submit" id="btn-guardar-smtp"
+            class="h-10 2xl:h-11 px-5 bg-[#1E4E68] hover:bg-[#163B4F] active:bg-[#102C3B] text-[#FAF8F4] rounded-xl text-xs 2xl:text-sm font-bold transition">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-confirmar" class="fixed inset-0 bg-[#1F2421]/60 hidden z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#EAE5DA] rounded-3xl shadow-xl max-w-md lg:max-w-lg w-full p-5 sm:p-6 border-2 border-[#BEB7A9]">
+      <p class="text-sm 2xl:text-base text-[#4A4E4B] mb-5 leading-relaxed" id="confirmar-mensaje">
+        ¿Está seguro de enviar las notificaciones a los destinatarios seleccionados?
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="cerrarModalConfirmar()"
+          class="h-10 2xl:h-11 px-4 bg-[#F3F0E8] hover:bg-[#E8E3DA] text-[#1F2421] rounded-xl text-xs 2xl:text-sm font-bold border border-[#BEB7A9] transition">
+          Cancelar
+        </button>
+        <button type="button" id="btn-confirmar-proceder" onclick="ejecutarDespacho()"
+          class="h-10 2xl:h-11 px-5 bg-[#1E4E68] hover:bg-[#163B4F] active:bg-[#102C3B] text-[#FAF8F4] rounded-xl text-xs 2xl:text-sm font-black transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-omitidos" class="fixed inset-0 bg-[#1F2421]/60 hidden z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#EAE5DA] rounded-3xl shadow-xl max-w-3xl lg:max-w-4xl w-full p-4 sm:p-6 border-2 border-[#BEB7A9] max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-start gap-3 mb-3 border-b border-[#DED9CE] pb-3 shrink-0">
+        <p class="text-sm 2xl:text-base font-semibold text-[#1F2421] leading-snug">
+          Alumnos sin número de control registrado. Registra su número de control si deseas que la notificación llegue a todos los expedientes Incompletos y evitar confusiones.
+        </p>
+        <button type="button" onclick="cerrarModalOmitidos()"
+          class="w-9 h-9 shrink-0 rounded-xl bg-[#EFECE5] hover:bg-[#E8E3DA] text-[#4A4E4B] hover:text-[#1F2421] text-lg font-bold flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto overflow-x-auto border border-[#CFC9BE] rounded-xl bg-[#F3F0E8] shadow-sm">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-[#E8E3DA] text-[#1F2421] text-xs lg:text-sm font-bold uppercase border-b border-[#CFC9BE] sticky top-0 z-10">
+            <tr>
+              <th class="py-3 px-4">No. Control</th>
+              <th class="py-3 px-4">Nombre Completo</th>
+              <th class="py-3 px-4">Carrera</th>
+              <th class="py-3 px-4">Documentos Pendientes</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla-omitidos" class="divide-y divide-[#DED9CE] text-sm lg:text-base">
+            <tr>
+              <td colspan="4" class="py-4 text-center text-[#6B6E6A]">Sin alumnos omitidos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/components/notificaciones.js"></script>
+  <script src="/js/correo.js"></script>
+</body>
+</html>
