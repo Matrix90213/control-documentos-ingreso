@@ -53,10 +53,17 @@ Este proyecto no requiere archivo `.env` ni variables de entorno. La base de dat
 
 ## Capturas de pantalla
 
-> Pendiente agregar capturas en `assets/` o mediante enlaces de GitHub.
+### Panel de ventanilla y captura en línea
+![Panel de ventanilla](assets/ventanilla.png)
 
-- Panel de ventanilla y captura en línea: `![Ventanilla](assets/ventanilla.png)`
-- Modal de revisión física de documentos: `![Revisión](assets/revision.png)`
-- Módulo de reportes y exportación PDF: `![Reportes](assets/reportes.png)`
-- Envío de notificaciones por correo: `![Correos](assets/correo.png)`
-- Formulario móvil para aspirantes: `![Registro móvil](assets/alumno.png)`
+### Modal de revisión física de documentos
+![Revisión física de documentos](assets/revision.png)
+
+### Módulo de reportes y exportación PDF
+![Módulo de reportes](assets/reportes.png)
+
+### Notificaciones por correo SMTP
+![Notificaciones por correo](assets/correo.png)
+
+### Formulario móvil para aspirantes
+![Formulario móvil](assets/alumno.png)
